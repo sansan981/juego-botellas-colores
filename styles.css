@@ -1,0 +1,312 @@
+/* Custom styles for AquaSort - Water Sort Puzzle Game */
+
+/* Font import */
+@import url('https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;700;900&display=swap');
+
+:root {
+  --color-bg-start: #0f172a;
+  --color-bg-end: #020617;
+  
+  /* Liquid Gradient Colors */
+  --liquid-red-start: #ff416c;
+  --liquid-red-end: #ff4b2b;
+  --liquid-blue-start: #00c6ff;
+  --liquid-blue-end: #0072ff;
+  --liquid-green-start: #11998e;
+  --liquid-green-end: #38ef7d;
+  
+  /* Glassmorphism settings */
+  --glass-bg: rgba(255, 255, 255, 0.05);
+  --glass-border: rgba(255, 255, 255, 0.1);
+  --glass-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.37);
+
+  /* Responsive Bottle Sizing (Mobile defaults) */
+  --bottle-width: 56px;
+  --bottle-height: 180px;
+  --bottle-border-radius: 28px;
+  --bottle-lip-width: calc(var(--bottle-width) + 8px);
+  --bottle-lip-left: -4px;
+}
+
+@media (min-width: 640px) {
+  :root {
+    --bottle-width: 76px;
+    --bottle-height: 240px;
+    --bottle-border-radius: 38px;
+  }
+}
+
+body {
+  font-family: 'Outfit', sans-serif;
+  background: linear-gradient(135deg, var(--color-bg-start), var(--color-bg-end));
+  min-height: 100vh;
+  color: #f1f5f9;
+  overflow-x: hidden;
+}
+
+/* Glassmorphism helper classes */
+.glass-panel {
+  background: var(--glass-bg);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  border: 1px solid var(--glass-border);
+  box-shadow: var(--glass-shadow);
+}
+
+.glass-button {
+  background: rgba(255, 255, 255, 0.08);
+  border: 1px solid rgba(255, 255, 255, 0.15);
+  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.glass-button:hover:not(:disabled) {
+  background: rgba(255, 255, 255, 0.18);
+  border-color: rgba(255, 255, 255, 0.3);
+  transform: translateY(-2px);
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
+}
+
+.glass-button:active:not(:disabled) {
+  transform: translateY(0);
+}
+
+.glass-button:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+/* Bottles Grid container */
+.game-board {
+  perspective: 1000px;
+}
+
+/* Bottle Design */
+.bottle-wrapper {
+  position: relative;
+  transition: all 0.3s ease;
+}
+
+.bottle {
+  position: relative;
+  width: var(--bottle-width);
+  height: var(--bottle-height);
+  border: 3px solid rgba(255, 255, 255, 0.35);
+  border-radius: 0 0 var(--bottle-border-radius) var(--bottle-border-radius);
+  background: rgba(255, 255, 255, 0.04);
+  box-shadow: 
+    inset 0 4px 10px rgba(255, 255, 255, 0.15),
+    inset -4px 0 10px rgba(0, 0, 0, 0.2),
+    inset 4px 0 10px rgba(255, 255, 255, 0.1),
+    0 10px 25px rgba(0, 0, 0, 0.4);
+  cursor: pointer;
+  transform-origin: top center;
+  transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease;
+  user-select: none;
+}
+
+/* Bottle top lip */
+.bottle::before {
+  content: '';
+  position: absolute;
+  top: -8px;
+  left: var(--bottle-lip-left);
+  width: var(--bottle-lip-width);
+  height: 10px;
+  background: rgba(255, 255, 255, 0.15);
+  border: 3px solid rgba(255, 255, 255, 0.35);
+  border-radius: 6px;
+  box-shadow: inset 0 2px 2px rgba(255, 255, 255, 0.2);
+}
+
+/* Highlight/Select effect */
+.bottle.selected {
+  border-color: #00c6ff;
+  box-shadow: 
+    0 0 20px rgba(0, 198, 255, 0.5),
+    inset 0 0 15px rgba(0, 198, 255, 0.2);
+  transform: translateY(-16px);
+}
+
+.bottle:hover:not(.selected) {
+  border-color: rgba(255, 255, 255, 0.6);
+  transform: translateY(-4px);
+}
+
+/* Liquid Container: handles overflow clipping at the bottom rounded corner */
+.liquid-container {
+  position: absolute;
+  inset: 0;
+  border-radius: 0 0 calc(var(--bottle-border-radius) - 3px) calc(var(--bottle-border-radius) - 3px);
+  overflow: hidden;
+  display: flex;
+  flex-direction: column-reverse; /* Stack layers from bottom up */
+  justify-content: flex-start;
+}
+
+/* Liquid Layer */
+.liquid-layer {
+  position: relative;
+  width: 100%;
+  height: 0; /* Animated dynamically by JS to 23.5% (approx 1/4 of container height minus top gap) */
+  transition: height 0.6s cubic-bezier(0.4, 0, 0.2, 1);
+  overflow: hidden;
+}
+
+/* Base colors */
+.color-red {
+  background: linear-gradient(to top, var(--liquid-red-start), var(--liquid-red-end));
+  box-shadow: inset 0 2px 5px rgba(255, 255, 255, 0.4), 0 0 8px rgba(255, 65, 108, 0.4);
+}
+
+.color-blue {
+  background: linear-gradient(to top, var(--liquid-blue-start), var(--liquid-blue-end));
+  box-shadow: inset 0 2px 5px rgba(255, 255, 255, 0.4), 0 0 8px rgba(0, 198, 255, 0.4);
+}
+
+.color-green {
+  background: linear-gradient(to top, var(--liquid-green-start), var(--liquid-green-end));
+  box-shadow: inset 0 2px 5px rgba(255, 255, 255, 0.4), 0 0 8px rgba(17, 153, 142, 0.4);
+}
+
+/* Dynamic wave overlay for the topmost layer */
+.liquid-wave {
+  position: absolute;
+  top: -12px;
+  left: -50%;
+  width: 200%;
+  height: 24px;
+  background: rgba(255, 255, 255, 0.15);
+  border-radius: 42%;
+  animation: wave-rot 3s linear infinite;
+  pointer-events: none;
+}
+
+@keyframes wave-rot {
+  0% { transform: rotate(0deg); }
+  100% { transform: rotate(360deg); }
+}
+
+/* Pouring Animations */
+.pour-left {
+  animation: pour-left-anim 1.2s cubic-bezier(0.4, 0, 0.2, 1) forwards;
+  z-index: 50;
+}
+
+.pour-right {
+  animation: pour-right-anim 1.2s cubic-bezier(0.4, 0, 0.2, 1) forwards;
+  z-index: 50;
+}
+
+@keyframes pour-left-anim {
+  0% {
+    transform: translate(0, 0) rotate(0deg);
+  }
+  25% {
+    transform: translate(calc(var(--dx) - 25px), calc(var(--dy) - 95px)) rotate(-15deg);
+  }
+  38% {
+    transform: translate(calc(var(--dx) - 15px), calc(var(--dy) - 75px)) rotate(-75deg);
+  }
+  75% {
+    transform: translate(calc(var(--dx) - 15px), calc(var(--dy) - 75px)) rotate(-75deg);
+  }
+  88% {
+    transform: translate(calc(var(--dx) - 25px), calc(var(--dy) - 95px)) rotate(-15deg);
+  }
+  100% {
+    transform: translate(0, 0) rotate(0deg);
+  }
+}
+
+@keyframes pour-right-anim {
+  0% {
+    transform: translate(0, 0) rotate(0deg);
+  }
+  25% {
+    transform: translate(calc(var(--dx) + 25px), calc(var(--dy) - 95px)) rotate(15deg);
+  }
+  38% {
+    transform: translate(calc(var(--dx) + 15px), calc(var(--dy) - 75px)) rotate(75deg);
+  }
+  75% {
+    transform: translate(calc(var(--dx) + 15px), calc(var(--dy) - 75px)) rotate(75deg);
+  }
+  88% {
+    transform: translate(calc(var(--dx) + 25px), calc(var(--dy) - 95px)) rotate(15deg);
+  }
+  100% {
+    transform: translate(0, 0) rotate(0deg);
+  }
+}
+
+/* Shake Animation for Errors */
+.shake {
+  animation: shake-anim 0.4s ease-in-out;
+}
+
+@keyframes shake-anim {
+  0%, 100% { transform: translateX(0); }
+  20%, 60% { transform: translateX(-8px); }
+  40%, 80% { transform: translateX(8px); }
+}
+
+/* The physical pouring stream element */
+.pour-stream {
+  position: absolute;
+  top: -40px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 6px;
+  height: 0;
+  z-index: 40;
+  opacity: 0;
+  transform-origin: top center;
+  transition: opacity 0.15s ease, height 0.25s ease;
+  pointer-events: none;
+}
+
+.pour-stream.active {
+  opacity: 1;
+  animation: stream-flow 0.5s linear infinite;
+}
+
+.stream-red {
+  background: linear-gradient(to right, var(--liquid-red-start), var(--liquid-red-end));
+  box-shadow: 0 0 8px rgba(255, 65, 108, 0.6);
+}
+
+.stream-blue {
+  background: linear-gradient(to right, var(--liquid-blue-start), var(--liquid-blue-end));
+  box-shadow: 0 0 8px rgba(0, 198, 255, 0.6);
+}
+
+.stream-green {
+  background: linear-gradient(to right, var(--liquid-green-start), var(--liquid-green-end));
+  box-shadow: 0 0 8px rgba(17, 153, 142, 0.6);
+}
+
+@keyframes stream-flow {
+  0% { background-position: 0% 0%; }
+  100% { background-position: 0% 100%; }
+}
+
+/* Custom Scrollbar for responsiveness if needed */
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+::-webkit-scrollbar-track {
+  background: rgba(255, 255, 255, 0.02);
+}
+::-webkit-scrollbar-thumb {
+  background: rgba(255, 255, 255, 0.1);
+  border-radius: 4px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: rgba(255, 255, 255, 0.2);
+}
+
+/* Glowing text styling */
+.neon-glow-text {
+  text-shadow: 0 0 10px rgba(0, 198, 255, 0.3), 0 0 20px rgba(0, 198, 255, 0.2);
+}
